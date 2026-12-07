@@ -32,48 +32,20 @@ dev-impl-deviation                     实现期偏差登记与收口
 
 ## 安装与更新
 
-**统一只装到 `~/.agents/skills/`**。其他 AI 工具（cc-switch、Claude Code 等）从这个目录做软链或复制，由各自工具管理，本仓库不直接往它们的目录写。
+只装本仓库自己的技能，不碰其他来源、不写其他工具目录。三条命令，任意目录执行：
 
-### 常用命令
+```bash
+# 1. 装一个新技能（dev-新技能名 换成实际名字）
+npx skills add https://github.com/lvtable1985/skills --skill dev-新技能名 -g -a codex --copy -y
 
-| 场景 | 命令 |
-| --- | --- |
-| 装 / 更新单个技能 | `npx skills add https://github.com/lvtable1985/skills --skill dev-req-author -g -a codex --copy -y` |
-| 装 / 刷新全部技能 | `npx skills add https://github.com/lvtable1985/skills --skill '*' -g -a codex --copy -y` |
-| 仓库新增技能后安装 | 同上，把 `'*'` 换成新技能名，或直接跑全体那条 |
-| 只看仓库里有哪些技能（不安装） | `npx skills add https://github.com/lvtable1985/skills --list` |
-| 装到当前项目（仅本项目可用） | 去掉 `-g`，其余参数不变 |
+# 2. 更新一个技能
+npx skills add https://github.com/lvtable1985/skills --skill dev-req-author -g -a codex --copy -y
 
-`--skill '*'` 是"重新拉取并覆盖"语义：仓库里改了内容、新增了技能，跑一次就同步，不会删除仓库里已移除的本地技能。
-
-### 参数含义
-
-| 参数 | 作用 |
-| --- | --- |
-| `-g` | 装到用户目录（`~/.agents/skills/`）而非当前项目 |
-| `-a codex` | 显式指定目标 agent；`codex` 的全局目录就是 `~/.agents/skills/`。**必须带**，见下方"为什么不用 update" |
-| `--copy` | 装成真实文件副本；不加则是指向缓存的软链。需要被其他工具复制走，所以用 `--copy` |
-| `-y` | 跳过交互确认 |
-
-### 为什么不用 `npx skills update`
-
-`skills update` 没有 `-a` 参数，装到哪些目录靠**环境自动探测**。隔离 HOME 实测（2026-12-07）：
-
-```
-npx skills update -g -y   →  写入 ~/.agents/skills/dev-req-author
-                             并写入 ~/.claude/skills/dev-req-author   ← 不该碰的目录
+# 3. 更新所有技能
+npx skills add https://github.com/lvtable1985/skills --skill '*' -g -a codex --copy -y
 ```
 
-因此本仓库只用 `add -a codex --copy`，让落点唯一。另外三点别踩：
-
-1. **`update -g` 不带 `--source`** 会把台账里其他来源（anthropics/skills、vercel-labs/skills 等）的技能一起升级。
-2. **`update -g --discover`** 会把其他来源里未安装的新技能也装进来（实测会拉 anthropics 的 6 个、mattpocock 的 35 个）。
-3. **`add` 不带 `-a`** 会弹出 agent 多选，默认勾选历史选过的十几个 agent，等于又散装到各处。
-
-### 前置条件
-
-- 新技能必须按 `skills/<技能名>/SKILL.md` 放好，并**已 push 到远端 `main`**——安装命令读的是 GitHub 上的内容，不是本地工作副本。
-- 技能名、目录名、`SKILL.md` frontmatter 的 `name` 三者一致。
+不要用 `npx skills update`：它会写其他工具目录，还会升级别的来源的技能。
 
 ## 维护约定
 
