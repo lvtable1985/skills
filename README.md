@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | `dev-req-author` | 把模糊想法引导澄清为持久化需求文档，评审循环至冻结 | 需求（作者侧） |
 | `dev-req-reviewer` | 需求文档评审，产出评审结果文件 | 需求（评审侧） |
+| `dev-ue-design` | UE 交互设计编排：需求冻结后、视觉设计前，编排 UE 技能产出交互方案折入计划 | 计划（UE 编排） |
 | `dev-plan-author` | 编写开发计划，评审循环至定稿 | 计划（作者侧） |
 | `dev-plan-reviewer` | 开发计划评审，产出评审结果文件 | 计划（评审侧） |
 | `dev-code-reviewer` | 交付后代码实况审查，多轮「报告 → 回复 → 核验」循环 | 实现（审查侧） |
@@ -21,6 +22,8 @@
 ```
 dev-req-author ⇄ dev-req-reviewer      需求：引导、评审、冻结
         └─ 冻结交接 ─►
+dev-ue-design                          UE 编排（前端任务）：需求之后、视觉之前
+        └─ 方案折入 ─►
 dev-plan-author ⇄ dev-plan-reviewer    计划：编写、评审、定稿
         └─ 定稿交接 ─►
 dev-code-reviewer ⇄ dev-code-replier   实现：审查、修改、核验
@@ -29,6 +32,20 @@ dev-impl-deviation                     实现期偏差登记与收口
 ```
 
 每对技能都是「作者侧 / 评审侧」配对，纪律写入 `SKILL.md`，换会话不丢。
+
+## 环境准备（依赖技能）
+
+`dev-ue-design` 只做编排，方法论依赖以下第三方技能——**新机器先装齐依赖，再装本仓库技能**。缺失时 dev-ue-design 会在启动检查中列出缺项并询问处置（先装再继续 / 确认降级执行），不会静默降级。
+
+```bash
+# Owl-Listener UE 技能（11 个）
+for s in information-architecture user-flow-diagram state-machine wireframe-spec form-design error-handling-ux feedback-patterns loading-states micro-interaction-spec heuristic-evaluation search-ux; do
+  npx skills add Owl-Listener/designer-skills --skill "$s" -g -a codex --copy -y
+done
+
+# 视觉方向（Anthropic 官方）
+npx skills add anthropics/skills --skill frontend-design -g -a codex --copy -y
+```
 
 ## 安装与更新
 
